@@ -44,8 +44,11 @@ O script embarca automaticamente os seguintes pacotes na sua máquina:
 | **Shell & Core** | **Zsh**, **Oh My Zsh** |
 | **Plugins Zsh** | `zsh-autosuggestions`, `zsh-syntax-highlighting` |
 | **Programação** | **Node.js Latest LTS** e `npm` (Atualização Dinâmica) |
-| **Substituições Modernas** | `lsd` (substitui o *ls* com ícones), `batcat` (cat com cores sintáticas) |
+| **Substituições Modernas** | `eza` (substitui o *ls* com ícones), `batcat` (cat com cores sintáticas) |
 | **Navegação Rapida** | `fzf`, `zoxide`, `fastfetch` |
+| **Busca no Terminal** | `fd` (acha arquivos), `rg`/ripgrep (busca em texto) |
+| **Git & GitHub** | `gh` (CLI do GitHub), `delta` (diff bonito) |
+| **Docs no Terminal** | `tldr` (exemplos práticos no lugar do man) |
 
 ---
 
@@ -78,11 +81,31 @@ Como extra, o `setup.sh` injetará também atalhos cruciais no seu arquivo `~/.z
 | Comando | Executará por trás | O que faz de verdade |
 | :--- | :--- | :--- |
 | `update` | `sudo apt update && sudo apt upgrade -y` | Atualiza todo o repositório do seu Linux. |
-| `ls` | `lsd` | Lista os arquivos coloridos em blocos com favicons. |
-| `ll` | `lsd -l` | Lista verticalmente arquivos com visualização de dono e permissões explícitas. |
-| `la` | `lsd -a` | Lista todos os arquivos da pasta, incluindo os ocultos. |
-| `lla`| `lsd -la` | Lista todos os arquivos (ocultos inclusos) verticalmente com permissões. |
-| `tree`| `lsd --tree` | Mostra a árvore inteira hierárquica e ramificada nas pastas. |
+| `ls` | `eza` | Lista os arquivos coloridos em blocos com favicons. |
+| `ll` | `eza -l` | Lista verticalmente arquivos com visualização de dono e permissões explícitas. |
+| `la` | `eza -a` | Lista todos os arquivos da pasta, incluindo os ocultos. |
+| `lla`| `eza -la` | Lista todos os arquivos (ocultos inclusos) verticalmente com permissões. |
+| `tree`| `eza --tree` | Mostra a árvore inteira hierárquica e ramificada nas pastas. |
+| `fd` | `fdfind` | Acha arquivos por nome instantaneamente (o Ubuntu instala como `fdfind`). |
+| `cat` | `batcat` | Cat com syntax highlighting (o Ubuntu instala como `batcat`). |
+
+---
+
+## 🧰 Guia Rápido das Ferramentas
+
+| Ferramenta | O que é | Exemplo de uso |
+| :--- | :--- | :--- |
+| **eza** | `ls` moderno com cores, ícones e árvores. | `eza --tree`, `eza -la` |
+| **fd** | Acha arquivos/pastas pelo nome, ignorando `.git`. | `fd README`, `fd -e js "api"` |
+| **rg (ripgrep)** | Busca texto dentro de arquivos em milissegundos. | `rg "TODO" .`, `rg --type py "def main"` |
+| **tldr** | Exemplos práticos de comandos (alternativa ao `man`). | `tldr git`, `tldr docker`, `tldr tar` |
+| **delta** | Deixa o `git diff`/`git log` colorido e legível. | Já configurado como pager do git. |
+| **gh** | CLI oficial do GitHub (autentica e gerencia o repo). | `gh auth login`, `gh repo view`, `gh pr create` |
+| **fastfetch** | Mostra informações do sistema na abertura do terminal. | Roda sozinho ao abrir o shell. |
+| **fzf** | Busca fuzzy no histórico (`Ctrl+R`) e no sistema. | Pressione `Ctrl+R` no terminal. |
+| **zoxide** | Salta para diretórios usados com 2 letras. | `z projetos` (após visitar uma vez). |
+
+> **Dica:** para autenticar o GitHub e subir repos pelo terminal, rode `gh auth login` uma única vez.
 
 <br>
 

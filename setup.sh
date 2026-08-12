@@ -14,9 +14,9 @@ sudo apt update && sudo apt upgrade -y
 echo "2. Installing Base System Utilities (curl, wget, git, build-essential, nano)..."
 sudo apt install -y curl wget git build-essential nano
 
-echo "3. Installing Terminal Utilities (zsh, bat, fzf, zoxide)..."
-# In Ubuntu, 'bat' is installed as 'batcat'
-sudo apt install -y zsh bat fzf zoxide
+echo "3. Installing Terminal Utilities (zsh, eza, bat, fzf, zoxide, gh)..."
+# In Ubuntu, 'bat' is installed as 'batcat' and 'fd-find' as 'fdfind'
+sudo apt install -y zsh eza bat fzf zoxide gh fd-find ripgrep tldr git-delta
 
 echo "3.1. Installing fastfetch..."
 sudo apt install -y software-properties-common || true
@@ -24,20 +24,21 @@ sudo add-apt-repository ppa:zhangsongcui3371/fastfetch -y || true
 sudo apt update
 sudo apt install -y fastfetch || echo "Fastfetch installation failed, continuing..."
 
-echo "4. Installing lsd (Modern ls with icons)..."
-# Busca a última versão (tag release) diretamente da API do GitHub
-LSD_VERSION=$(curl -sL https://api.github.com/repos/lsd-rs/lsd/releases/latest | grep '"tag_name":' | sed -E 's/.*"v([^"]+)".*/\1/')
-# Detecta a arquitetura do sistema e usa o pacote correspondente
-case "$(uname -m)" in
-    x86_64)      LSD_ARCH="amd64" ;;
-    aarch64|arm64) LSD_ARCH="arm64" ;;
-    *) echo "Unsupported architecture for lsd: $(uname -m)"; exit 1 ;;
-esac
-curl -LO "https://github.com/lsd-rs/lsd/releases/download/v${LSD_VERSION}/lsd-musl_${LSD_VERSION}_${LSD_ARCH}.deb"
-sudo dpkg -i "lsd-musl_${LSD_VERSION}_${LSD_ARCH}.deb"
-rm "lsd-musl_${LSD_VERSION}_${LSD_ARCH}.deb"
+echo "3.2. Configuring tldr cache..."
+if tldr --update 2>/dev/null; then
+    echo "tldr cache updated."
+else
+    # Fallback: some networks/proxies break the tealdeer built-in download
+    sudo apt install -y unzip >/dev/null 2>&1 || true
+    curl -sL -o /tmp/tldr.zip "https://github.com/tldr-pages/tldr/releases/latest/download/tldr.zip"
+    mkdir -p "$HOME/.cache/tealdeer/tldr-pages"
+    unzip -qo /tmp/tldr.zip -d /tmp/tldr_pages
+    cp -r /tmp/tldr_pages/* "$HOME/.cache/tealdeer/tldr-pages/"
+    rm -rf /tmp/tldr.zip /tmp/tldr_pages
+    echo "tldr cache configured via fallback."
+fi
 
-echo "5. Installing Node.js & npm (Latest LTS)..."
+echo "4. Installing Node.js & npm (Latest LTS)..."
 # Setting up NodeSource for the latest LTS version
 curl -fsSL https://deb.nodesource.com/setup_lts.x | sudo -E bash -
 sudo apt install -y nodejs
@@ -89,11 +90,17 @@ source $ZSH/oh-my-zsh.sh
 
 # Productivity Aliases
 alias update="sudo apt update && sudo apt upgrade -y"
-alias ls="lsd"
-alias ll="lsd -l"
-alias la="lsd -a"
-alias lla="lsd -la"
-alias tree="lsd --tree"
+alias ls="eza"
+alias ll="eza -l"
+alias la="eza -a"
+alias lla="eza -la"
+alias tree="eza --tree"
+alias fd="fdfind"
+alias cat="batcat"
+
+# Use delta as a better pager for git
+git config --global core.pager "delta"
+git config --global interactive.diffFilter "delta --color-only"
 
 # Initialize zoxide
 eval "$(zoxide init zsh)"
