@@ -152,3 +152,33 @@ echo " Setup Complete! "
 echo " Please log out and log back in, or restart your terminal,"
 echo " to start using Zsh with Oh My Zsh and your new tools."
 echo "=========================================================="
+
+echo ""
+echo "=========================================================="
+echo " Optional Extras (individual scripts in ./scripts/) "
+echo "=========================================================="
+echo " 1. Docker + Compose      (./scripts/install-docker.sh)"
+echo " 2. Node multiple versions (./scripts/install-node-versions.sh)"
+echo " 3. GitHub CLI extras      (./scripts/install-gh-extras.sh)"
+echo " 4. Dev languages Python/Go/Rust (./scripts/install-languages.sh)"
+echo " 0. Skip - I'll run them later manually"
+echo "----------------------------------------------------------"
+echo " Enter the numbers you want, separated by spaces (ex: '1 4'):"
+read -r -p "> " -a EXTRAS
+
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+
+for choice in "${EXTRAS[@]}"; do
+    case "$choice" in
+        1) echo ">> Installing Docker + Compose..."; "$SCRIPT_DIR/scripts/install-docker.sh";;
+        2) echo ">> Installing fnm (Node multiple versions)..."; "$SCRIPT_DIR/scripts/install-node-versions.sh";;
+        3) echo ">> Setting up GitHub CLI extras..."; "$SCRIPT_DIR/scripts/install-gh-extras.sh";;
+        4) echo ">> Installing Dev Languages (Python/Go/Rust)..."; "$SCRIPT_DIR/scripts/install-languages.sh";;
+        0|"") echo ">> Skipping extras.";;
+        *) echo ">> Unknown option: $choice (ignored)";;
+    esac
+done
+
+echo "=========================================================="
+echo " All done! Restart your terminal to use everything."
+echo "=========================================================="

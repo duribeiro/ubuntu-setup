@@ -74,6 +74,21 @@ chmod +x setup.sh
 
 ---
 
+## 🧩 Scripts Opcionais (`./scripts/`)
+
+O `setup.sh` pergunta ao final quais extras você quer, mas todos também rodam **individualmente**:
+
+| Script | O que instala | Como rodar |
+| :--- | :--- | :--- |
+| `install-docker.sh` | Docker Engine + Compose (repo oficial) | `./scripts/install-docker.sh` |
+| `install-node-versions.sh` | `fnm` para alternar versões do Node | `./scripts/install-node-versions.sh` |
+| `install-gh-extras.sh` | `gh auth login` + extensões oficiais | `./scripts/install-gh-extras.sh` |
+| `install-languages.sh` | Python 3 (pip/venv), Go, Rust | `./scripts/install-languages.sh` |
+
+Todos são **idempotentes**: se já estiverem instalados, saem sem refazer nada. Detecção de arquitetura automática (amd64/arm64) incluída.
+
+---
+
 ## ⌨️ Aliases Produtivos
 
 Como extra, o `setup.sh` injetará também atalhos cruciais no seu arquivo `~/.zshrc` final, para poupar muita digitação e uso de cliques no seu decorrer:
