@@ -19,6 +19,7 @@ echo "3. Installing Terminal Utilities (zsh, bat, fzf, zoxide)..."
 sudo apt install -y zsh bat fzf zoxide
 
 echo "3.1. Installing fastfetch..."
+sudo apt install -y software-properties-common || true
 sudo add-apt-repository ppa:zhangsongcui3371/fastfetch -y || true
 sudo apt update
 sudo apt install -y fastfetch || echo "Fastfetch installation failed, continuing..."
@@ -26,9 +27,15 @@ sudo apt install -y fastfetch || echo "Fastfetch installation failed, continuing
 echo "4. Installing lsd (Modern ls with icons)..."
 # Busca a última versão (tag release) diretamente da API do GitHub
 LSD_VERSION=$(curl -sL https://api.github.com/repos/lsd-rs/lsd/releases/latest | grep '"tag_name":' | sed -E 's/.*"v([^"]+)".*/\1/')
-curl -LO "https://github.com/lsd-rs/lsd/releases/download/v${LSD_VERSION}/lsd-musl_${LSD_VERSION}_amd64.deb"
-sudo dpkg -i "lsd-musl_${LSD_VERSION}_amd64.deb"
-rm "lsd-musl_${LSD_VERSION}_amd64.deb"
+# Detecta a arquitetura do sistema e usa o pacote correspondente
+case "$(uname -m)" in
+    x86_64)      LSD_ARCH="amd64" ;;
+    aarch64|arm64) LSD_ARCH="arm64" ;;
+    *) echo "Unsupported architecture for lsd: $(uname -m)"; exit 1 ;;
+esac
+curl -LO "https://github.com/lsd-rs/lsd/releases/download/v${LSD_VERSION}/lsd-musl_${LSD_VERSION}_${LSD_ARCH}.deb"
+sudo dpkg -i "lsd-musl_${LSD_VERSION}_${LSD_ARCH}.deb"
+rm "lsd-musl_${LSD_VERSION}_${LSD_ARCH}.deb"
 
 echo "5. Installing Node.js & npm (Latest LTS)..."
 # Setting up NodeSource for the latest LTS version
