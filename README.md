@@ -48,7 +48,7 @@ O script embarca automaticamente os seguintes pacotes na sua máquina:
 | **Navegação Rapida** | `fzf`, `zoxide`, `fastfetch` |
 | **Busca no Terminal** | `fd` (acha arquivos), `rg`/ripgrep (busca em texto) |
 | **Git & GitHub** | `gh` (CLI do GitHub), `delta` (diff bonito) |
-| **Docs no Terminal** | `tldr` (exemplos práticos no lugar do man) |
+| **Docs no Terminal** | `tldr` (exemplos práticos no lugar do man, com atualização diária via cron) |
 
 ---
 
@@ -106,6 +106,15 @@ Como extra, o `setup.sh` injetará também atalhos cruciais no seu arquivo `~/.z
 | **zoxide** | Salta para diretórios usados com 2 letras. | `z projetos` (após visitar uma vez). |
 
 > **Dica:** para autenticar o GitHub e subir repos pelo terminal, rode `gh auth login` uma única vez.
+
+---
+
+## 🤖 Manutenção Automática
+
+O script cuida da atualização das ferramentas que precisam de cache externo:
+
+- **tldr**: o cache de páginas é atualizado **diariamente às 04:15** via cron (`~/.local/bin/tldr-update`). O script tenta o downloader oficial do tealdeer e, se a rede/proxy corromper o download, cai automaticamente em um fallback com `curl` + `unzip` (os dados são sempre o zip oficial do tldr-pages). Logs em `~/.cache/tealdeer/update.log`.
+- **fastfetch / node / zsh plugins**: instalados na versão estável da época do setup; atualize manualmente com `update` quando quiser.
 
 <br>
 

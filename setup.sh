@@ -11,8 +11,12 @@ echo "=========================================================="
 echo "1. System Update & Upgrade..."
 sudo apt update && sudo apt upgrade -y
 
-echo "2. Installing Base System Utilities (curl, wget, git, build-essential, nano)..."
-sudo apt install -y curl wget git build-essential nano
+echo "2. Installing Base System Utilities (curl, wget, git, build-essential, nano, cron)..."
+sudo apt install -y curl wget git build-essential nano cron
+
+echo "2.1. Generating en_US.UTF-8 locale..."
+sudo locale-gen en_US.UTF-8 >/dev/null 2>&1 || true
+sudo update-locale LANG=en_US.UTF-8 >/dev/null 2>&1 || true
 
 echo "3. Installing Terminal Utilities (zsh, eza, bat, fzf, zoxide, gh)..."
 # In Ubuntu, 'bat' is installed as 'batcat' and 'fd-find' as 'fdfind'
@@ -24,19 +28,53 @@ sudo add-apt-repository ppa:zhangsongcui3371/fastfetch -y || true
 sudo apt update
 sudo apt install -y fastfetch || echo "Fastfetch installation failed, continuing..."
 
-echo "3.2. Configuring tldr cache..."
+echo "3.2. Configuring tldr update script, cache and daily cron..."
+
+mkdir -p "$HOME/.local/bin"
+
+cat > "$HOME/.local/bin/tldr-update" << 'EOF'
+#!/bin/bash
+# Updates the tealdeer (tldr) pages cache.
+# Tries the official downloader first; falls back to curl+unzip because
+# some networks/proxies corrupt the tealdeer built-in download.
+set -e
+
 if tldr --update 2>/dev/null; then
-    echo "tldr cache updated."
-else
-    # Fallback: some networks/proxies break the tealdeer built-in download
-    sudo apt install -y unzip >/dev/null 2>&1 || true
-    curl -sL -o /tmp/tldr.zip "https://github.com/tldr-pages/tldr/releases/latest/download/tldr.zip"
-    mkdir -p "$HOME/.cache/tealdeer/tldr-pages"
-    unzip -qo /tmp/tldr.zip -d /tmp/tldr_pages
-    cp -r /tmp/tldr_pages/* "$HOME/.cache/tealdeer/tldr-pages/"
-    rm -rf /tmp/tldr.zip /tmp/tldr_pages
-    echo "tldr cache configured via fallback."
+    echo "[tldr-update] cache updated via official downloader."
+    exit 0
 fi
+
+echo "[tldr-update] official downloader failed, using curl fallback..."
+command -v unzip >/dev/null 2>&1 || sudo apt install -y unzip >/dev/null 2>&1 || true
+curl -sL -o /tmp/tldr.zip "https://github.com/tldr-pages/tldr/releases/latest/download/tldr.zip"
+rm -rf /tmp/tldr_pages
+mkdir -p /tmp/tldr_pages "$HOME/.cache/tealdeer/tldr-pages"
+unzip -qo /tmp/tldr.zip -d /tmp/tldr_pages
+cp -rf /tmp/tldr_pages/* "$HOME/.cache/tealdeer/tldr-pages/"
+rm -rf /tmp/tldr.zip /tmp/tldr_pages
+echo "[tldr-update] cache updated via curl fallback."
+EOF
+
+chmod +x "$HOME/.local/bin/tldr-update"
+
+# Enable tealdeer auto_update (primary attempt on networks with working downloader)
+mkdir -p "$HOME/.config/tealdeer"
+if [ ! -f "$HOME/.config/tealdeer/config.toml" ]; then
+    tldr --seed-config > "$HOME/.config/tealdeer/config.toml" 2>/dev/null || true
+fi
+if grep -q '^\s*auto_update\s*=\s*false' "$HOME/.config/tealdeer/config.toml"; then
+    sed -i 's/^\s*auto_update\s*=\s*false/auto_update = true/' "$HOME/.config/tealdeer/config.toml"
+elif ! grep -q 'auto_update' "$HOME/.config/tealdeer/config.toml"; then
+    printf '\n[updates]\nauto_update = true\n' >> "$HOME/.config/tealdeer/config.toml"
+fi
+
+# Seed the cache now
+"$HOME/.local/bin/tldr-update"
+
+# Schedule a daily refresh at 04:15 (removes any existing tldr-update line first)
+crontab -l 2>/dev/null | grep -v 'tldr-update' | crontab -
+(crontab -l 2>/dev/null; echo "15 4 * * * $HOME/.local/bin/tldr-update >> $HOME/.cache/tealdeer/update.log 2>&1") | crontab -
+echo "tldr daily cron scheduled (04:15)."
 
 echo "4. Installing Node.js & npm (Latest LTS)..."
 # Setting up NodeSource for the latest LTS version
