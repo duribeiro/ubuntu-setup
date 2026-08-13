@@ -83,9 +83,28 @@ O `setup.sh` pergunta ao final quais extras você quer, mas todos também rodam 
 | `install-docker.sh` | Docker Engine + Compose (repo oficial) | `./scripts/install-docker.sh` |
 | `install-node-versions.sh` | `fnm` para alternar versões do Node | `./scripts/install-node-versions.sh` |
 | `install-gh-extras.sh` | `gh auth login` + extensões oficiais | `./scripts/install-gh-extras.sh` |
-| `install-languages.sh` | Python 3 (pip/venv), Go, Rust | `./scripts/install-languages.sh` |
+| `install-languages.sh` | Python 3 (pip/venv), Go, Rust — **você escolhe quais** | `./scripts/install-languages.sh` |
 
 Todos são **idempotentes**: se já estiverem instalados, saem sem refazer nada. Detecção de arquitetura automática (amd64/arm64) incluída.
+
+### Escolhendo idiomas no `install-languages.sh`
+
+Sem argumentos, o script pergunta quais linguagens instalar:
+
+```bash
+./scripts/install-languages.sh
+# 1. Python (pip + venv)
+# 2. Go
+# 3. Rust
+# Enter the numbers you want, separated by spaces (ex: '1 3'):
+```
+
+Ou passe direto pelos argumentos (aceita `py`, `golang`, `rustc`):
+
+```bash
+./scripts/install-languages.sh python        # só Python
+./scripts/install-languages.sh python rust   # Python + Rust
+```
 
 ---
 
