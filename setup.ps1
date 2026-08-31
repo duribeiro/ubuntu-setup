@@ -41,9 +41,32 @@ function Test-Installed {
 }
 
 # ------------------------------------------------------------------
-# 0. Garantir que winget existe
+# 0. Garantir que winget existe e detectar arquitetura do sistema
 # ------------------------------------------------------------------
-Write-Step "0. Verificando winget..."
+Write-Step "0. Verificando ambiente (arquitetura e winget)..."
+
+# Arquitetura do SO (confiavel independente do processo ser 32 ou 64-bit)
+$osBits        = if ([Environment]::Is64BitOperatingSystem) { 64 } else { 32 }
+$osArch        = if ($osBits -eq 64) { 'x64' } else { 'x86' }
+$procArchRaw   = "$env:PROCESSOR_ARCHITECTURE"   # AMD64, x86, ARM64
+$procArchShort = switch ($procArchRaw) {
+    'AMD64'  { 'x64' }
+    'ARM64'  { 'arm64' }
+    default  { $procArchRaw.ToLower() }
+}
+$procBits = if ([Environment]::Is64BitProcess) { 64 } else { 32 }
+
+Write-Host "    Sistema operacional : $osArch ($osBits-bit)"
+Write-Host "    Processador         : $procArchShort ($procBits-bit processo)"
+
+if ($procArchShort -eq 'arm64') {
+    Write-Warning "    Arquitetura ARM64 detectada. Nem todos os pacotes CLI (lsd, fzf, bat, zoxide) possuem variante estavel via winget; o script seguira mesmo assim e avisara por pacote se falhar."
+}
+
+if ($procBits -eq 32 -and $osBits -eq 64) {
+    Write-Warning "    Este PowerShell e 32-bit em um SO 64-bit. Os binarios instalados via winget (64-bit) podem nao aparecer no PATH desta sessao. Abra o PowerShell 7 (x64) para usar as ferramentas."
+}
+
 if (-not (Test-Installed 'winget')) {
     throw "winget nao encontrado. Instale o App Installer da Microsoft Store para continuar."
 }
