@@ -33,3 +33,7 @@ Na Oracle, `main` estava cinco commits à frente de `origin/main` (até `1209cee
 Instalações completas em máquinas limpas não foram executadas nesta entrega. Os testes simulados verificam roteamento e comandos, não disponibilidade de cada pacote em toda versão de distribuição. CI também valida scripts sem instalar a stack completa. O README registra essa distinção.
 
 Ficam como evolução, sem alegação de entrega: provisionar VMs limpas para testes reais de cada família/arquitetura, ampliar plataformas fora da matriz, e oferecer rollback de pacotes. Nas distribuições empresariais podem ser necessários repositórios adicionais; o script não os habilita automaticamente. Não é necessário instalar esta stack no servidor de produção para publicar as melhorias do repositório.
+
+## Publicação e CI
+
+Publicação da implementação: `1faa5f0` na `main`; cópia da Oracle sincronizada por fast-forward. Workflow [41906030322](https://github.com/duribeiro/ubuntu-setup/actions/runs/41906030322) concluído com sucesso nos três executores: Ubuntu, macOS e Windows. No macOS houve também execução real do dry-run com Homebrew; os testes de distribuições permanecem simulados. Nenhum job instala a stack completa.
