@@ -1,157 +1,89 @@
-<div align="center">
-  <img src="https://upload.wikimedia.org/wikipedia/commons/a/ab/Logo-ubuntu_cof-orange-hex.svg" alt="Ubuntu Logo" width="100">
+# Productivity Setup (Linux, macOS e Windows)
 
-  # 🚀 Ubuntu Productivity Setup
-  
-  **O script definitivo para transformar distribuições baseadas em Debian/Ubuntu no ambiente de desenvolvimento de terminal perfeito, em questão de minutos.**
+Configuração de terminal com detecção de sistema, distribuição, arquitetura e gerenciador de pacotes. Integra as melhorias que estavam apenas na Oracle e a antiga branch `windows-setup`.
 
-  [![Shell Script](https://img.shields.io/badge/Language-Bash-4EAA25?style=for-the-badge&logo=gnu-bash&logoColor=white)](setup.sh)
-  [![Ubuntu](https://img.shields.io/badge/Platform-Ubuntu-E95420?style=for-the-badge&logo=ubuntu&logoColor=white)](#)
-  [![Zsh](https://img.shields.io/badge/Shell-Zsh-yellow?style=for-the-badge&logo=gnome-terminal&logoColor=black)](#)
-  [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg?style=for-the-badge)](https://opensource.org/licenses/MIT)
+## Uso
 
-  <p>
-    <a href="#-sobre-o-projeto">Recursos</a> •
-    <a href="#%EF%B8%8F-instalação-rápida">Instalação</a> •
-    <a href="#-ferramentas-inclusas">Ferramentas</a>
-  </p>
-</div>
-
----
-
-## 💡 Sobre o Projeto
-
-Este repositório fornece um script *plug-and-play* (`setup.sh`) preparado para automatizar o ambiente inicial de qualquer programador recém chegado ao **Ubuntu**. Ele elimina horas de configuração manual ao instalar e padronizar nativamente ferramentas fundamentais, compiladores, Node.js de última geração e um terminal altamente estético e inteligente usando **Zsh**, **FZF** e muito mais.
-
----
-
-## ✨ Recursos
-
-- ⚡ **Zero Interação:** Todas as ferramentas são preparadas para baixar de forma automática e silenciosa suas respectivas últimas versões estáveis (LTS) através de APIs de Releases (como o repositório NodeSource e a API do GitHub).
-- 🎨 **Terminal Lindo:** Zsh turbinado com _Oh My Zsh_ e um seletor de tema aleatório diário (`fastfetch` acoplado visualmente para métricas de tela inicial).
-- 🧠 **Smart CLI:** Autocompletar interativo liderado pelo seu histórico prévio, e syntax-highlighting nativa de prompt.
-- 🔍 **Navegação Suprema:** FZF inserido para buscar comandos no seu histórico num piscar de olhos (`Ctrl+R`), e `zoxide` para pular para diretórios complexos com apenas 2 letras.
-
----
-
-## 📦 Ferramentas Inclusas
-
-O script embarca automaticamente os seguintes pacotes na sua máquina:
-
-| Categoria | Stack |
-| :--- | :--- |
-| **Sistema & Base** | `curl`, `wget`, `git`, `build-essential`, `nano` |
-| **Shell & Core** | **Zsh**, **Oh My Zsh** |
-| **Plugins Zsh** | `zsh-autosuggestions`, `zsh-syntax-highlighting` |
-| **Programação** | **Node.js Latest LTS** e `npm` (Atualização Dinâmica) |
-| **Substituições Modernas** | `eza` (substitui o *ls* com ícones), `batcat` (cat com cores sintáticas) |
-| **Navegação Rapida** | `fzf`, `zoxide`, `fastfetch` |
-| **Busca no Terminal** | `fd` (acha arquivos), `rg`/ripgrep (busca em texto) |
-| **Git & GitHub** | `gh` (CLI do GitHub), `delta` (diff bonito) |
-| **Docs no Terminal** | `tldr` (exemplos práticos no lugar do man, com atualização diária via cron) |
-
----
-
-## ⚙️ Instalação Rápida
-
-Abra o seu terminal recém instalado no novo Ubuntu e rode os comandos abaixo passo-a-passo:
-
-```bash
-# 1. Clone este repositório para o seu sistema:
+```sh
 git clone https://github.com/duribeiro/ubuntu-setup.git
-
-# 2. Acesse a pasta do projeto e dê permissão:
 cd ubuntu-setup
-chmod +x setup.sh
-
-# 3. Inicie a mágica:
-./setup.sh
+bash setup.sh --dry-run       # mostra o plano, sem instalar ou editar o perfil
+bash setup.sh                 # instala ferramentas e configura zsh
 ```
 
-> **Aviso:** O script fará atualizações completas via `apt update && apt upgrade` por padrão, o que pode demorar alguns minutos dependendo de quão antiga for sua mídia de instalação ou da velocidade da internet.
-> 
-> Ao final, **feche o terminal e abra um novo** para que as fontes, temas e atalhos surtam efeito definitivo!
+Windows: PowerShell 7 e winget (App Installer) devem existir previamente.
 
----
-
-## 🧩 Scripts Opcionais (`./scripts/`)
-
-O `setup.sh` pergunta ao final quais extras você quer, mas todos também rodam **individualmente**:
-
-| Script | O que instala | Como rodar |
-| :--- | :--- | :--- |
-| `install-docker.sh` | Docker Engine + Compose (repo oficial) | `./scripts/install-docker.sh` |
-| `install-node-versions.sh` | `fnm` para alternar versões do Node | `./scripts/install-node-versions.sh` |
-| `install-gh-extras.sh` | `gh auth login` + extensões oficiais | `./scripts/install-gh-extras.sh` |
-| `install-languages.sh` | Python 3 (pip/venv), Go, Rust — **você escolhe quais** | `./scripts/install-languages.sh` |
-
-Todos são **idempotentes**: se já estiverem instalados, saem sem refazer nada. Detecção de arquitetura automática (amd64/arm64) incluída.
-
-### Escolhendo idiomas no `install-languages.sh`
-
-Sem argumentos, o script pergunta quais linguagens instalar:
-
-```bash
-./scripts/install-languages.sh
-# 1. Python (pip + venv)
-# 2. Go
-# 3. Rust
-# Enter the numbers you want, separated by spaces (ex: '1 3'):
+```powershell
+./setup.ps1 -DryRun
+./setup.ps1                   # ferramentas + bloco no perfil CurrentUserAllHosts
+./setup.ps1 -ConfigureTerminal # também instala FiraCode Nerd Font e aplica Dracula
 ```
 
-Ou passe direto pelos argumentos (aceita `py`, `golang`, `rustc`):
+No Git Bash/MSYS, `bash setup.sh` encaminha para PowerShell. WSL é detectado como Linux e configura o ambiente Linux, separado do Windows.
 
-```bash
-./scripts/install-languages.sh python        # só Python
-./scripts/install-languages.sh python rust   # Python + Rust
+## Plataformas e limites
+
+| Sistema | Gerenciador | Situação de validação desta entrega |
+|---|---|---|
+| Ubuntu / Debian e derivados listados no detector | apt | Simulação real na Oracle Ubuntu 24.04 ARM64; fluxos simulados x64/ARM64 |
+| Fedora / RHEL / Rocky / Alma / CentOS | dnf | Fluxos simulados; pacotes dependem da versão e dos repositórios habilitados |
+| Arch / Manjaro / EndeavourOS | pacman | Fluxos simulados; sincronização exige upgrade completo para evitar atualização parcial |
+| openSUSE / SLES | zypper | Fluxos simulados; disponibilidade depende dos repositórios |
+| Alpine | apk | Fluxos simulados; instalar bash antes de executar |
+| macOS | Homebrew | Fluxos simulados; Homebrew deve estar instalado e não pode rodar como root |
+| Windows | winget | DryRun/WhatIf reais em x64 e testes de configuração em arquivos temporários |
+
+Linux reconhece amd64, arm64, armhf, x86, ppc64le, riscv64 e s390x e usa pacotes nativos do sistema. macOS reconhece Intel e Apple Silicon. Windows usa a arquitetura real do SO (`RuntimeInformation.OSArchitecture`), inclusive quando o processo usa emulação, e passa `--architecture` ao winget.
+
+Detectar uma arquitetura não garante que todos os fornecedores publiquem pacotes para ela. Plataformas desconhecidas param antes de alterar o sistema. Não há promessa de compatibilidade com todo sistema operacional existente. Instalação completa em máquinas limpas de cada plataforma ainda não foi validada.
+
+## Ferramentas
+
+Linux/macOS: Git, compiladores (Linux), curl/wget, nano, Zsh/Oh My Zsh, autosuggestions/syntax highlighting, fzf, zoxide, bat, fd, ripgrep, Node/npm e Python. `gh`, `eza`, `delta`, `tealdeer` e `fastfetch` são opcionais no Linux: a ausência no repositório é avisada. No macOS são fórmulas Homebrew.
+
+Windows: Git, GitHub CLI, Node LTS, fzf, zoxide, bat, lsd, ripgrep, fd, fastfetch e Oh My Posh. PSReadLine integra previsão por histórico, Tab e Ctrl+R com fzf; `z` é a função gerada pelo zoxide. `ll`, `la`, `lla` e `tree` encaminham argumentos. `cat` conserva o comportamento do PowerShell; use `bat` para visualização colorida.
+
+A versão de Node no Linux/macOS é a disponível no gerenciador. Para escolher a LTS mais recente, use o extra fnm e depois `fnm install --lts`. O setup não adiciona repositórios NodeSource nem PPAs de terceiros automaticamente.
+
+## Preservação e opções
+
+- Perfis existentes são preservados fora de um bloco delimitado. Há backup com timestamp antes de cada alteração; repetir o mesmo conteúdo não duplica blocos ou backups.
+- Nenhuma configuração atual é aplicada só por baixar este repositório. Rode os scripts apenas quando desejar instalar.
+- Linux/macOS: `--upgrade` atualiza os pacotes já instalados; `--change-shell` muda o shell de login. Ambos são opcionais. No Arch, a instalação já exige `pacman -Syu` para evitar atualização parcial.
+- Windows: `-WhatIf` equivale à simulação; `-ProfilePath` permite escolher o perfil. `-ConfigureTerminal` altera a aparência com backup. `-TerminalSettingsPath` aceita um arquivo específico. A regravação JSON preserva valores e perfis, mas normaliza formatação e remove comentários JSONC.
+- Configurações legadas sem os novos marcadores ficam preservadas. Revise inicializações duplicadas de Oh My Zsh/Oh My Posh em perfis antigos. Backups permitem restaurar arquivos manualmente; pacotes instalados não são removidos automaticamente.
+- Falha em pacote obrigatório encerra a execução com erro. No Windows, todas as falhas são reportadas ao final e os pacotes já instalados são mantidos para a próxima tentativa.
+
+## Extras explícitos
+
+```sh
+bash scripts/install-languages.sh --dry-run python go rust
+bash scripts/install-languages.sh python rust
+bash scripts/install-node-versions.sh --dry-run
+bash scripts/install-node-versions.sh
+# Abra zsh e execute: fnm install --lts
+bash scripts/install-docker.sh --dry-run
+bash scripts/install-docker.sh
+bash scripts/install-gh-extras.sh  # autenticação interativa, se necessária
+bash scripts/install-gh-extras.sh owner/extension
 ```
 
----
+Docker extra suporta apenas Ubuntu/Debian, usa o repositório oficial correspondente e instala Compose. Não adiciona o usuário ao grupo docker automaticamente. Os extras não são executados pelo setup principal. O fnm usa o instalador oficial e inicialização executável correta; no Linux o extra aceita amd64/arm64/armhf com glibc, e rejeita Alpine e outras arquiteturas antes de baixar binários. O extra GitHub não instala extensões obsoletas por padrão.
 
-## ⌨️ Aliases Produtivos
+O antigo agendamento tldr que já exista permanece intacto; novas instalações não criam cron automaticamente. Para atualizar o cache, execute `tldr --update`.
 
-Como extra, o `setup.sh` injetará também atalhos cruciais no seu arquivo `~/.zshrc` final, para poupar muita digitação e uso de cliques no seu decorrer:
+## Validação e plano
 
-| Comando | Executará por trás | O que faz de verdade |
-| :--- | :--- | :--- |
-| `update` | `sudo apt update && sudo apt upgrade -y` | Atualiza todo o repositório do seu Linux. |
-| `ls` | `eza` | Lista os arquivos coloridos em blocos com favicons. |
-| `ll` | `eza -l` | Lista verticalmente arquivos com visualização de dono e permissões explícitas. |
-| `la` | `eza -a` | Lista todos os arquivos da pasta, incluindo os ocultos. |
-| `lla`| `eza -la` | Lista todos os arquivos (ocultos inclusos) verticalmente com permissões. |
-| `tree`| `eza --tree` | Mostra a árvore inteira hierárquica e ramificada nas pastas. |
-| `fd` | `fdfind` | Acha arquivos por nome instantaneamente (o Ubuntu instala como `fdfind`). |
-| `cat` | `batcat` | Cat com syntax highlighting (o Ubuntu instala como `batcat`). |
+```sh
+python3 -m unittest discover -s tests -v
+bash setup.sh --dry-run
+```
 
----
+```powershell
+./tests/test-windows.ps1
+./setup.ps1 -DryRun
+```
 
-## 🧰 Guia Rápido das Ferramentas
+A integração contínua executa verificações no Ubuntu, macOS e Windows, sem instalar os pacotes do setup. Consulte [PLAN.md](PLAN.md) para o resultado e os limites e [plano Windows original](docs/windows-original-plan.md) para as decisões históricas.
 
-| Ferramenta | O que é | Exemplo de uso |
-| :--- | :--- | :--- |
-| **eza** | `ls` moderno com cores, ícones e árvores. | `eza --tree`, `eza -la` |
-| **fd** | Acha arquivos/pastas pelo nome, ignorando `.git`. | `fd README`, `fd -e js "api"` |
-| **rg (ripgrep)** | Busca texto dentro de arquivos em milissegundos. | `rg "TODO" .`, `rg --type py "def main"` |
-| **tldr** | Exemplos práticos de comandos (alternativa ao `man`). | `tldr git`, `tldr docker`, `tldr tar` |
-| **delta** | Deixa o `git diff`/`git log` colorido e legível. | Já configurado como pager do git. |
-| **gh** | CLI oficial do GitHub (autentica e gerencia o repo). | `gh auth login`, `gh repo view`, `gh pr create` |
-| **fastfetch** | Mostra informações do sistema na abertura do terminal. | Roda sozinho ao abrir o shell. |
-| **fzf** | Busca fuzzy no histórico (`Ctrl+R`) e no sistema. | Pressione `Ctrl+R` no terminal. |
-| **zoxide** | Salta para diretórios usados com 2 letras. | `z projetos` (após visitar uma vez). |
-
-> **Dica:** para autenticar o GitHub e subir repos pelo terminal, rode `gh auth login` uma única vez.
-
----
-
-## 🤖 Manutenção Automática
-
-O script cuida da atualização das ferramentas que precisam de cache externo:
-
-- **tldr**: o cache de páginas é atualizado **diariamente às 04:15** via cron (`~/.local/bin/tldr-update`). O script tenta o downloader oficial do tealdeer e, se a rede/proxy corromper o download, cai automaticamente em um fallback com `curl` + `unzip` (os dados são sempre o zip oficial do tldr-pages). Logs em `~/.cache/tealdeer/update.log`.
-- **fastfetch / node / zsh plugins**: instalados na versão estável da época do setup; atualize manualmente com `update` quando quiser.
-
-<br>
-
-<div align="center">
-  <sub>Criado de dev para dev. 💙</sub>
-</div>
+Referências: [winget install](https://learn.microsoft.com/windows/package-manager/winget/install), [fontes Oh My Posh](https://ohmyposh.dev/docs/installation/fonts), [aparência Windows Terminal](https://learn.microsoft.com/windows/terminal/customize-settings/profile-appearance).

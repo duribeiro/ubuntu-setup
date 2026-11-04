@@ -1,0 +1,25 @@
+name: Validate setup scripts
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  unix:
+    strategy:
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Syntax and platform/profile tests (no installs)
+        run: |
+          bash -n setup.sh
+          for script in scripts/*.sh; do bash -n "$script"; done
+          python3 -m unittest discover -s tests -v
+          bash setup.sh --dry-run
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Profile and terminal sandbox tests
+        shell: pwsh
+        run: ./tests/test-windows.ps1
