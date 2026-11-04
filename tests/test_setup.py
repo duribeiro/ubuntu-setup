@@ -73,7 +73,7 @@ class Platforms(unittest.TestCase):
             self.assertEqual(result.returncode, 42)
             self.assertEqual(before, profile.read_bytes())
 
-    def run_platform(self, distro, arch='aarch64', kernel='Linux', extra=None):
+    def run_platform(self, distro, arch='aarch64', kernel='Linux', extra=None, installed=False):
         with tempfile.TemporaryDirectory() as tmp:
             directory = Path(tmp)
             mock = directory / 'bin'
@@ -84,6 +84,9 @@ class Platforms(unittest.TestCase):
                 path.chmod(0o755)
             executable('uname', f'case "$1" in -s) echo {kernel};; -m) echo {arch};; esac')
             executable('id', 'echo 1000')
+            if installed:
+                for tool in ('rustc', 'cargo', 'go'):
+                    executable(tool, 'echo installed; exit 0')
             for manager in ('apt', 'dnf', 'pacman', 'zypper', 'apk', 'brew', 'winget'):
                 executable(manager, 'exit 1')
             release = directory / 'os-release'
@@ -113,6 +116,13 @@ class Platforms(unittest.TestCase):
         for distro in ('ubuntu', 'fedora', 'arch', 'alpine', 'opensuse-tumbleweed'):
             result = self.run_platform(distro, extra='install-languages.sh')
             self.assertEqual(result.returncode, 0, result.stderr)
+
+    def test_existing_toolchains_preserved(self):
+        result = self.run_platform('ubuntu', extra='install-languages.sh', installed=True)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn('preserving existing toolchain', result.stdout)
+        self.assertNotIn('install -y rustc cargo', result.stdout)
+        self.assertNotIn('install -y golang-go', result.stdout)
 
     def test_unknown_platform_and_arch_stop(self):
         for distro, arch, kernel in [('unknown', 'aarch64', 'Linux'),

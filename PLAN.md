@@ -37,3 +37,11 @@ Ficam como evolução, sem alegação de entrega: provisionar VMs limpas para te
 ## Publicação e CI
 
 Publicação da implementação: `1faa5f0` na `main`; cópia da Oracle sincronizada por fast-forward. Workflow [41906030322](https://github.com/duribeiro/ubuntu-setup/actions/runs/41906030322) concluído com sucesso nos três executores: Ubuntu, macOS e Windows. No macOS houve também execução real do dry-run com Homebrew; os testes de distribuições permanecem simulados. Nenhum job instala a stack completa.
+
+## Instalação real na Oracle — 2026-11-04
+
+Executado o setup principal com `--change-shell` e os extras Python/Go/Rust, fnm e Docker no Ubuntu ARM64 existente. O perfil legado foi comparado ao conteúdo gerado pelo commit `1209cee` e migrado para evitar dupla inicialização; o arquivo original completo foi mantido em backup com timestamp. As opções pessoais de locale e aliases legados foram conservadas.
+
+A instalação real revelou que instalar `rustc cargo` sem verificar ferramentas já funcionais substituía o pacote `rustup`. O gerenciador original foi restaurado, mantendo a toolchain stable existente. O extra agora preserva Rust/Cargo e Go já funcionais; um teste de regressão cobre esse comportamento. Sete testes Python passaram na Oracle, inclusive o teste novo.
+
+A LTS de Node foi instalada pelo fnm. GitHub CLI está instalado, mas sem login na Oracle; autenticação de conta não foi configurada automaticamente. A validação desta máquina não equivale a instalação em máquina limpa e não altera os limites das demais plataformas.

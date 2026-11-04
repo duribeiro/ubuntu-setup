@@ -19,6 +19,15 @@ detect_platform
 [ "$PLATFORM" != windows ] || { echo 'Use winget for optional Windows languages.' >&2; exit 1; }
 init_privilege
 for lang in "${SELECTED[@]}"; do
+    # Preserve working toolchains, especially rustup (conflicts with distro rustc).
+    if [ "$lang" = rust ] && command -v rustc >/dev/null 2>&1 && command -v cargo >/dev/null 2>&1 && rustc --version >/dev/null 2>&1 && cargo --version >/dev/null 2>&1; then
+        echo 'Rust/Cargo already available; preserving existing toolchain.'
+        continue
+    fi
+    if [ "$lang" = go ] && command -v go >/dev/null 2>&1 && go version >/dev/null 2>&1; then
+        echo 'Go already available; preserving existing toolchain.'
+        continue
+    fi
     case "$lang:$PM" in
         python:apt) install_packages python3 python3-pip python3-venv ;;
         python:pacman) install_packages python python-pip ;;
